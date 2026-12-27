@@ -1,0 +1,13 @@
+appId: com.cxnieto.nodo
+productName: Nodo
+directories: { output: release, buildResources: resources }
+files: [out/**, package.json, resources/icon.png]
+extraResources: [{ from: resources/mcp.mjs, to: mcp.mjs }]
+npmRebuild: false
+publish: null
+win:
+  icon: resources/icon.ico
+  artifactName: Nodo-${version}-${arch}.${ext}
+  target: [{ target: nsis, arch: [x64] }, { target: zip, arch: [x64] }]
+nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, artifactName: 'Nodo-Setup-${version}.${ext}' }
+linux: { target: dir, icon: resources/icon.png, category: Game }

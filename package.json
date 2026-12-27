@@ -1,0 +1,41 @@
+{
+  "name": "nodo",
+  "version": "1.0.0",
+  "description": "Nodo: install, update and play Christian Nieto's games from one place",
+  "main": "out/main/index.js",
+  "type": "module",
+  "private": true,
+  "author": "Christian Xavier Nieto",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "e2e": "npm run build && node tests/e2e.mjs",
+    "dist": "npm run build && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "yazl": "^3.3.1"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
+  }
+}
