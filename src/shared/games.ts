@@ -30,13 +30,25 @@ export const games: Game[] = [
   game('Boomasaur', 2, { es: 'Clicker', en: 'Idle clicker' }, { es: 'Crías quince especies de dinosaurios y luego apuntas tú el meteorito.', en: 'You raise fifteen species of dinosaurs and then aim the meteor yourself.' })
 ]
 
-export const apps: Game[] = [
-  { id: 'telar', title: 'Telar', repo: 'telar', how: 'zip', shots: 3, tags: { es: 'Editor de código', en: 'Code editor' }, line: { es: 'Un editor de código con depurador, Git, cuadernos de Python y un agente que muestra cada cambio antes de guardarlo.', en: 'A code editor with a debugger, Git, Python notebooks and an agent that shows every change before saving it.' } },
-  { id: 'study-tutor', title: 'Study Tutor', repo: 'study-tutor', how: 'python', shots: 1, tags: { es: 'Estudio', en: 'Study' }, line: { es: 'Convierte los PDF de una materia en una guía, tarjetas con su página y un repaso diario. Todo queda en tu PC.', en: 'Turns the PDFs of a course into a guide, cards with their page and a daily review. Everything stays on your PC.' } },
+/** Programs to work or study with. */
+export const tools: Game[] = [
+  { id: 'telar', title: 'Telar', repo: 'telar', how: 'zip', shots: 3, tags: { es: 'IDE de escritorio', en: 'Desktop IDE' }, line: { es: 'Un IDE con depurador, Git, cuadernos de Python y un agente que muestra cada cambio antes de guardarlo.', en: 'An IDE with a debugger, Git, Python notebooks and an agent that shows every change before saving it.' } },
+  { id: 'study-tutor', title: 'Study Tutor', repo: 'study-tutor', how: 'python', shots: 1, tags: { es: 'Estudio', en: 'Study' }, line: { es: 'Convierte los PDF de una materia en una guía, tarjetas con su página y un repaso diario. Todo queda en tu PC.', en: 'Turns the PDFs of a course into a guide, cards with their page and a daily review. Everything stays on your PC.' } }
+]
+
+/** Experiments to try, not games to finish. */
+export const demos: Game[] = [
   { id: 'grounded-npc', title: 'Grounded NPC', repo: 'grounded-npc', how: 'zip', shots: 2, tags: { es: 'Personajes con IA', en: 'AI characters' }, line: { es: 'Habla con los clientes de un restaurante. El modelo corre en tu PC con Ollama y el juego decide qué es posible.', en: 'Talk to the customers of a diner. The model runs on your PC with Ollama, and the game decides what is possible.' } },
   { id: 'dreamcart', title: 'Dreamcart', repo: 'dreamcart', how: 'web', url: 'https://cxnieto.github.io/dreamcart/', shots: 1, tags: { es: 'Red neuronal', en: 'Neural network' }, line: { es: 'Un juego sin código de juego: una red neuronal dibuja cada cuadro mientras juegas.', en: 'A game with no game code: a neural network draws every frame while you play.' } },
   { id: 'agent-arena', title: 'Agent Arena', repo: 'agent-arena', how: 'web', url: 'https://cxnieto.github.io/agent-arena/', shots: 1, tags: { es: 'IA de juegos', en: 'Game AI' }, line: { es: 'Seis tipos de inteligencia juegan el mismo juego táctico, y ves qué estaba pensando cada una.', en: 'Six kinds of AI play the same tactics game, and you see what each one was thinking.' } }
 ]
+
+export const groups: { name: Text; line: Text; list: Game[] }[] = [
+  { name: { es: 'Herramientas', en: 'Tools' }, line: { es: 'Para programar y estudiar.', en: 'To program and to study.' }, list: tools },
+  { name: { es: 'Demos de IA', en: 'AI demos' }, line: { es: 'Experimentos para probar unos minutos.', en: 'Experiments to try for a few minutes.' }, list: demos }
+]
+
+export const apps = [...tools, ...demos]
 
 export const items = [...games, ...apps]
 

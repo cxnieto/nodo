@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { games, items, type Game } from '../../shared/games'
+import { apps, games, items, type Game } from '../../shared/games'
 import type { Api, Ask, GameState, Snapshot, Text } from '../../shared/types'
 import { ProjectMap } from './Map'
+import { Programs } from './Programs'
 import { usePad } from './pad'
 import { ago, bytes, faults, text, time } from './text'
 
@@ -14,7 +15,8 @@ export function App() {
   const [state, setState] = useState<Snapshot>()
   const [at, setAt] = useState(0)
   const [shot, setShot] = useState(1)
-  const [tab, setTab] = useState<'library' | 'map'>('library')
+  const [tab, setTab] = useState<'games' | 'apps' | 'map'>('games')
+  const [app, setApp] = useState(apps[0].id)
   const [ask, setAsk] = useState<Ask | null>(null)
   const strip = useRef<HTMLDivElement>(null)
   const main = useRef<HTMLButtonElement>(null)
@@ -22,7 +24,7 @@ export function App() {
   const settings = useRef<HTMLDialogElement>(null)
 
   const choose = useCallback((i: number, focus = false) => {
-    const next = (i + items.length) % items.length
+    const next = (i + games.length) % games.length
     setAt(next)
     setShot(1)
     const thumb = strip.current?.children[next] as HTMLElement | undefined
@@ -32,14 +34,15 @@ export function App() {
 
   useEffect(() => {
     void nodo.snapshot().then(setState)
-    const off = [nodo.onChange(setState), nodo.onFocusGame(id => { setTab('library'); choose(items.findIndex(g => g.id === id)) }), nodo.onAsk(setAsk)]
+    const off = [nodo.onChange(setState), nodo.onFocusGame(id => { const i = games.findIndex(g => g.id === id); setTab(i < 0 ? 'apps' : 'games'); if (i < 0) setApp(id); else choose(i) }), nodo.onAsk(setAsk)]
     return () => off.forEach(f => f())
   }, [choose])
 
   const lang = state?.settings.lang ?? 'es'
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   const say = useMemo(() => (t: Text) => t[lang], [lang])
-  const game = items[at]
+  const game = games[at]
+  const chosen = tab === 'apps' ? apps.find(a => a.id === app)! : game
   const shotUrl = `./games/${game.id}-${shot}.webp`
 
   usePad(press => {
@@ -53,6 +56,12 @@ export function App() {
       return items[(i + (press === 'up' || press === 'left' ? -1 : 1) + items.length) % items.length]?.focus()
     }
     if (tab === 'map' && press !== 'ok') return document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', back: 'Escape' }[press], bubbles: true }))
+    if (tab === 'apps') {
+      if (press === 'ok') return (document.activeElement?.closest('.programs li button') as HTMLElement | null)?.click()
+      const all = [...document.querySelectorAll<HTMLElement>('.programs li button:not(:disabled)')]
+      const i = all.indexOf(document.activeElement as HTMLElement)
+      return all[(i + (press === 'left' || press === 'up' ? -1 : 1) + all.length) % all.length]?.focus()
+    }
     if (press === 'left') choose(at - 1, true)
     if (press === 'right') choose(at + 1, true)
     if (press === 'ok') main.current?.click()
@@ -69,12 +78,12 @@ export function App() {
 
   return (
     <div className={`app ${tab}`}>
-      {tab === 'library' && <img key={shotUrl} className={`shot ${isGame(game) ? '' : 'dim'}`} src={shotUrl} alt="" />}
+      {tab === 'games' && <img key={shotUrl} className="shot" src={shotUrl} alt="" />}
       <header>
         <img src="./icon.svg" alt="" width="30" height="30" />
         <h1>Nodo</h1>
         <nav>
-          {(['library', 'map'] as const).map(v => <button key={v} className="quiet" aria-pressed={tab === v} onClick={() => setTab(v)}>{say(v === 'library' ? text.libraryTab : text.mapTab)}</button>)}
+          {(['games', 'apps', 'map'] as const).map(v => <button key={v} className="quiet" aria-pressed={tab === v} onClick={() => setTab(v)}>{say(v === 'games' ? text.games : v === 'apps' ? text.appsTab : text.mapTab)}</button>)}
         </nav>
         <div className="tools">
           {updates.length > 0 && <button className="btn small" onClick={() => updates.forEach(g => void nodo.install(g.id))}>{say(text.updateAll)} ({updates.length})</button>}
@@ -83,7 +92,7 @@ export function App() {
         </div>
       </header>
 
-      {tab === 'map' ? <ProjectMap snap={state} say={say} actions={(g, ref) => <Actions game={g} s={state.games[g.id]} snap={state} say={say} main={ref} />} mainRef={main} /> : <main>
+      {tab === 'map' ? <ProjectMap snap={state} say={say} actions={(g, ref) => <Actions game={g} s={state.games[g.id]} snap={state} say={say} main={ref} />} mainRef={main} /> : tab === 'apps' ? <Programs snap={state} say={say} at={app} choose={setApp} actions={g => <Actions game={g} s={state.games[g.id]} snap={state} say={say} openOptions={() => { setApp(g.id); options.current?.showModal() }} />} /> : <main>
         {!state.online && !state.checking && <p className="offline" role="status">{say(text.offline)}</p>}
         <div className="stage">
           <Details game={game} s={state.games[game.id]} snap={state} say={say} main={main} openOptions={() => options.current?.showModal()} />
@@ -94,11 +103,11 @@ export function App() {
           )}
         </div>
         <div className="strip" role="group" aria-label={say(text.games)} ref={strip} onKeyDown={onKey}>
-          {items.map((g, i) => <Thumb key={g.id} game={g} s={state.games[g.id]} on={i === at} say={say} onClick={() => choose(i)} />)}
+          {games.map((g, i) => <Thumb key={g.id} game={g} s={state.games[g.id]} on={i === at} say={say} onClick={() => choose(i)} />)}
         </div>
       </main>}
 
-      <Options ref_={options} game={game} s={state.games[game.id]} snap={state} say={say} />
+      <Options ref_={options} game={chosen} s={state.games[chosen.id]} snap={state} say={say} />
       {ask && <Asking key={ask.ask} ask={ask} say={say} done={() => setAsk(null)} />}
       <Settings ref_={settings} snap={state} say={say} />
     </div>
@@ -131,7 +140,7 @@ function Details({ game, s, snap, say, main, openOptions }: { game: Game; s: Gam
   )
 }
 
-function Actions({ game, s, snap, say, main, openOptions }: { game: Game; s: GameState; snap: Snapshot; say: Say; main: RefObject<HTMLButtonElement | null>; openOptions?: () => void }) {
+function Actions({ game, s, snap, say, main, openOptions }: { game: Game; s: GameState; snap: Snapshot; say: Say; main?: RefObject<HTMLButtonElement | null>; openOptions?: () => void }) {
   const { lang } = snap.settings
   const { job, installed, release } = s
   const size = release && release.size > 0 ? ` (${bytes(release.size, lang)})` : ''
@@ -152,14 +161,14 @@ function Actions({ game, s, snap, say, main, openOptions }: { game: Game; s: Gam
       {job ? <Progress job={job} say={say} lang={lang} /> : game.how !== 'web' && (
         <dl>
           <div><dt>{say(text.version)}</dt><dd>{installed?.version ?? release?.version ?? '…'}</dd></div>
-          <div><dt>{say(text.played)}</dt><dd>{s.played ? time(s.played) : say(text.never)}</dd></div>
+          <div><dt>{say(isGame(game) ? text.played : text.used)}</dt><dd>{s.played ? time(s.played) : say(text.never)}</dd></div>
           {s.lastPlayed && <div><dt>{say(text.last)}</dt><dd>{ago(s.lastPlayed, lang)}</dd></div>}
           {installed && <div><dt>{say(text.size)}</dt><dd>{bytes(installed.size, lang)}</dd></div>}
         </dl>
       )}
       {s.fault && <p className="fault" role="alert">{say(faults[s.fault])}</p>}
       <div className="actions">
-        <button ref={main} className="btn" disabled={!act.run || (job && !['download', 'paused'].includes(job.step))} onClick={() => void act.run?.()}>{act.label}</button>
+        <button ref={main} className="btn" aria-label={isGame(game) ? undefined : `${act.label}: ${game.title}`} disabled={!act.run || (job && !['download', 'paused'].includes(job.step))} onClick={() => void act.run?.()}>{act.label}</button>
         {!job && outdated(s) && !s.running && <button className="btn ghost" onClick={() => void nodo.install(game.id)}>{say(text.update)} {release!.version}{size}</button>}
         {job && <button className="btn ghost" onClick={() => void nodo.cancel(game.id)}>{say(text.cancel)}</button>}
         {!job && openOptions && <button className="btn ghost" onClick={openOptions}>{say(text.manage)}</button>}
@@ -215,7 +224,7 @@ function Options({ ref_, game, s, snap, say }: { ref_: RefObject<HTMLDialogEleme
         {s.installed && game.how !== 'web' && !asking && <button className="row bad" onClick={() => setAsking(true)}>{say(text.uninstall)}</button>}
         {asking && (
           <div className="ask">
-            <p>{say(text.sure)}</p>
+            <p>{say(isGame(game) ? text.sure : text.sureApp)}</p>
             <button className="btn small danger" autoFocus onClick={() => { void nodo.uninstall(game.id); close() }}>{say(text.uninstall)}</button>
             <button className="btn small ghost" onClick={() => setAsking(false)}>{say(text.cancel)}</button>
           </div>

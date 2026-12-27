@@ -10,7 +10,7 @@ It also has the map of my portfolio, where every project is a node and the lines
 
 ## What it does
 
-- **Eleven Unity games**, plus Telar, Study Tutor, Grounded NPC and two demos that run in a window.
+- **Eleven Unity games** on one screen, and the programs on another: tools (Telar, a desktop IDE, and Study Tutor) and AI demos (Grounded NPC, Dreamcart and Agent Arena).
 - **Safe downloads.** Each file is checked against the SHA-256 that GitHub publishes. If the connection drops it carries on from the same byte, and a failed update leaves the old version in place.
 - **Python without installing Python.** Study Tutor is set up with [uv](https://github.com/astral-sh/uv), inside the folder of Nodo.
 - **Voice and assistants.** Nodo is an MCP server. [NEO](https://github.com/cxnieto/neo) or any MCP client can list, open and update the games. To install something they have to ask, and only a person can say yes, in the window.

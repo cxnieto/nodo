@@ -4,7 +4,7 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { createInterface } from 'node:readline'
-import { items, type Game } from '../shared/games'
+import { apps, games, items, type Game } from '../shared/games'
 import type { Library } from './library'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -38,7 +38,7 @@ export async function handle(library: Library, ask: Ask, method: string, args: R
     const now = s.running ? 'running' : s.job ? s.job.step : g.how === 'web' ? 'ready' : library.outdated(g.id) ? 'installed, has an update' : s.installed ? 'installed' : 'not installed'
     return `${g.title}: ${now}${s.played >= 60000 ? `, used ${Math.round(s.played / 60000)} min` : ''}`
   }
-  if (method === 'list') return { status: 'list', text: items.map(describe).join('\n') }
+  if (method === 'list') return { status: 'list', text: `Games:\n${games.map(describe).join('\n')}\n\nPrograms:\n${apps.map(g => `${describe(g)} (${g.tags.en})`).join('\n')}` }
   if (method === 'update') {
     const old = items.filter(g => library.outdated(g.id) && !library.isRunning(g.id))
     old.forEach(g => void library.install(g.id))

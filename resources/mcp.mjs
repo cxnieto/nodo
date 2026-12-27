@@ -9,7 +9,7 @@ const [data, exe] = process.argv.slice(2)
 const name = { type: 'object', properties: { name: { type: 'string', description: 'Name of the game or app, such as "Wickwarden".' } }, required: ['name'], additionalProperties: false }
 const none = { type: 'object', properties: {}, additionalProperties: false }
 const tools = [
-  { name: 'list_games', description: 'Lists the games and apps in Nodo, and whether each one is installed, running or has an update.', inputSchema: none, annotations: { readOnlyHint: true }, method: 'list' },
+  { name: 'list_games', description: 'Lists the games and, apart, the programs in Nodo (Telar is an IDE, not a game), and whether each one is installed, running or has an update.', inputSchema: none, annotations: { readOnlyHint: true }, method: 'list' },
   { name: 'open_game', description: 'Opens an installed game or app.', inputSchema: name, method: 'open' },
   { name: 'install_game', description: 'Asks the person, in the Nodo window, for permission to install a game or app. It waits for the answer.', inputSchema: name, method: 'install' },
   { name: 'update_games', description: 'Updates every installed game and app that has a new version.', inputSchema: none, method: 'update' }
