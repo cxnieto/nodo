@@ -135,17 +135,18 @@ nav button:not([aria-pressed='true']) { color: var(--mist); }
 .private { color: var(--gray); }
 
 .frame { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
-.map:not(.app) { position: relative; container-type: inline-size; width: min(100%, calc((100vh - 120px) * 1.282)); aspect-ratio: 1000 / 780; }
+.map:not(.app) { position: relative; container-type: inline-size; width: min(100%, calc((100vh - 120px) * 1.273)); aspect-ratio: 1120 / 880; }
 .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.map line { stroke: var(--line); stroke-width: 1.5; }
+.map svg path { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .map .road { stroke: #56638a; stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
-.map .bridge { stroke: #7583ad; }
-.map .lit { stroke: var(--hue); stroke-width: 2.5; }
-.map .trail { stroke: var(--mint); stroke-width: 3; }
+.map .bridge { stroke: #7583ad; stroke-dasharray: 4 5; opacity: 0.6; }
+.map .bridge.lit, .map .bridge.trail { stroke-dasharray: none; opacity: 1; }
+.map svg .lit { stroke: var(--hue); stroke-width: 2.5; }
+.map svg .trail { stroke: var(--mint); stroke-width: 3; }
 .over { pointer-events: none; }
 .over circle { fill: var(--mint); stroke: var(--navy); stroke-width: 3; }
 
-.node { position: absolute; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: var(--mist); font-size: max(11.5px, 1.35cqw); line-height: 1.2; white-space: nowrap; }
+.node { position: absolute; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: var(--mist); font-size: max(11px, 1.25cqw); line-height: 1.2; white-space: nowrap; }
 .node:hover, .node.near { color: #fff; }
 .node.project { --dot: max(14px, 1.4cqw); padding: 5px 6px; transform: translate(-50%, calc(-5px - var(--dot) / 2)); }
 .node.project i { width: var(--dot); height: var(--dot); border: 3px solid var(--hue); border-radius: 50%; background: var(--navy); }

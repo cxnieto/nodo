@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { games, items, type Game } from '../../shared/games'
-import { buildLayout, edges, neighbors, route, type MapNode } from '../../shared/layout'
+import { bend, buildLayout, edges, neighbors, route, type MapNode } from '../../shared/layout'
 import { commandFor, projects } from '../../shared/projects'
 import type { Snapshot } from '../../shared/types'
 import { bridges, families, familyOf } from '../../shared/worldMap'
@@ -36,8 +36,14 @@ export function ProjectMap({ snap, say, actions, mainRef }: { snap: Snapshot; sa
     setTrail(path)
     const end = rest(nodes.get(id)!)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return place(end[0], end[1])
-    const points = path.map(p => nodes.get(p)!)
-    const legs = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y))
+    const points: [number, number][] = [[nodes.get(path[0])!.x, nodes.get(path[0])!.y]]
+    for (let i = 1; i < path.length; i++) {
+      const [p, q] = [nodes.get(path[i - 1])!, nodes.get(path[i])!]
+      const kind = edges.find(e => (e.a === p.id && e.b === q.id) || (e.b === p.id && e.a === q.id))!.kind
+      const [cx, cy] = bend(p, q, kind, width, height)
+      for (let k = 0.1; k < 1.05; k += 0.1) points.push([(1 - k) ** 2 * p.x + 2 * k * (1 - k) * cx + k * k * q.x, (1 - k) ** 2 * p.y + 2 * k * (1 - k) * cy + k * k * q.y])
+    }
+    const legs = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]))
     const total = legs.reduce((a, b) => a + b, 0)
     const time = Math.min(900, Math.max(320, total * 1.3))
     let start = 0
@@ -49,7 +55,7 @@ export function ProjectMap({ snap, say, actions, mainRef }: { snap: Snapshot; sa
       let i = 0
       while (i < legs.length - 1 && left > legs[i]) left -= legs[i++]
       const part = Math.min(1, left / legs[i])
-      place(points[i].x + (points[i + 1].x - points[i].x) * part, points[i].y + (points[i + 1].y - points[i].y) * part)
+      place(points[i][0] + (points[i + 1][0] - points[i][0]) * part, points[i][1] + (points[i + 1][1] - points[i][1]) * part)
       frame.current = requestAnimationFrame(step)
     }
     frame.current = requestAnimationFrame(step)
@@ -92,7 +98,7 @@ export function ProjectMap({ snap, say, actions, mainRef }: { snap: Snapshot; sa
           <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
             {edges.map(({ a, b, kind }) => {
               const [p, q] = [nodes.get(a)!, nodes.get(b)!]
-              return <line key={`${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} data-family={q.family} className={`${kind} ${selected === a || selected === b ? 'lit' : ''} ${onTrail(a, b) ? 'trail' : ''}`} />
+              return <path key={`${a}-${b}`} d={`M${p.x} ${p.y}Q${bend(p, q, kind, width, height)} ${q.x} ${q.y}`} data-family={q.family} className={`${kind} ${selected === a || selected === b ? 'lit' : ''} ${onTrail(a, b) ? 'trail' : ''}`} />
             })}
           </svg>
           {[...nodes.values()].map(n => {

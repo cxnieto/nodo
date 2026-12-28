@@ -33,10 +33,10 @@ export const families: Family[] = [
     id: "workshop",
     name: { es: "Taller", en: "Workshop" },
     blurb: {
-      es: "Herramientas para quien programa, y las apps que me enseñaron a construirlas.",
-      en: "Tools for people who write code, and the apps that taught me to build them.",
+      es: "Apps para usar todos los días y herramientas para quien programa.",
+      en: "Apps for every day, and tools for people who write code.",
     },
-    projects: ["will-it-break", "neveroffline", "whytrace", "twinport", "headroom", "by-example", "dress-rehearsal", "fix-this-page", "samemachine", "run-anything", "code-atlas", "unity-lens", "telar", "cross-games", "mini-twitter-php"],
+    projects: ["will-it-break", "neveroffline", "whytrace", "twinport", "headroom", "by-example", "dress-rehearsal", "fix-this-page", "samemachine", "run-anything", "code-atlas", "unity-lens", "telar", "lienzo", "surco", "criba", "legible", "ganga", "llavero", "cross-games", "mini-twitter-php"],
   },
   {
     id: "arcade",
@@ -59,6 +59,9 @@ export const bridges: { from: string; to: string; how: Text }[] = [
   { from: "unity-lens", to: "moonfletch", how: { es: "revisó", en: "reviewed" } },
   { from: "unity-lens", to: "smorcery", how: { es: "revisó", en: "reviewed" } },
   { from: "grounded-npc", to: "moplight", how: { es: "usa el restaurante de", en: "uses the diner from" } },
+  { from: "legible", to: "contract-diff", how: { es: "lee los escaneos de", en: "reads the scans of" } },
+  { from: "legible", to: "invoice-lens", how: { es: "lee los escaneos de", en: "reads the scans of" } },
+  { from: "legible", to: "study-tutor", how: { es: "lee las fotocopias de", en: "reads the photocopies of" } },
   { from: "mallow-mogul", to: "boomasaur", how: { es: "fue la base de", en: "was the base for" } },
 ];
 
