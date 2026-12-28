@@ -139,7 +139,7 @@ nav button:not([aria-pressed='true']) { color: var(--mist); }
 .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .map svg path { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .map .road { stroke: #56638a; stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
-.map .bridge { stroke: #7583ad; stroke-dasharray: 4 5; opacity: 0.6; }
+.map .bridge { stroke: #7583ad; stroke-dasharray: 4 5; opacity: 0; transition: opacity 0.25s; }
 .map .bridge.lit, .map .bridge.trail { stroke-dasharray: none; opacity: 1; }
 .map svg .lit { stroke: var(--hue); stroke-width: 2.5; }
 .map svg .trail { stroke: var(--mint); stroke-width: 3; }
