@@ -105,8 +105,8 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/cxnieto/twinport",
   },
   {
-    id: "headroom",
-    title: "headroom",
+    id: "worthit",
+    title: "worthit",
     kind: { es: "Herramienta de desarrollo · Rendimiento", en: "Developer tool · Performance" },
     description: {
       es: "Predice cuánto mejoraría un programa asyncio si una función fuera más rápida, antes de optimizarla. Graba una corrida y la repite en un reloj simulado.",
@@ -117,7 +117,7 @@ export const projects: Project[] = [
       en: "A profiler's percentage doesn't tell you what you would gain. Over 78 predictions the mean error was 0.5 points; taking the profiler's percentage was off by 29.",
     },
     tags: ["Python", "asyncio", "Profiling"],
-    repoUrl: "https://github.com/cxnieto/headroom",
+    repoUrl: "https://github.com/cxnieto/worthit",
   },
   {
     id: "by-example",
@@ -651,7 +651,7 @@ export const projects: Project[] = [
 
 /** Terminal tools that install with one command. Each one was tried. */
 const commands: Record<string, string> = {
-  "will-it-break": "willitbreak", "dress-rehearsal": "rehearse", twinport: "twinport", headroom: "headroom", samemachine: "samemachine", "code-atlas": "code-atlas", toolgate: "toolgate",
+  "will-it-break": "willitbreak", "dress-rehearsal": "rehearse", twinport: "twinport", worthit: "worthit", samemachine: "samemachine", "code-atlas": "code-atlas", toolgate: "toolgate",
   "cited-rag": "cited-rag", "durable-agent": "durable-agent", evalgate: "evalgate", "ask-sql": "ask-sql", "llm-relay": "llm-relay", "class-scribe": "class-scribe", "contract-diff": "contract-diff",
   "street-watch": "street-watch", "invoice-lens": "invoice-lens", "intent-router": "intent-router", "bug-fixer": "bug-fixer", "unity-lens": "unity-lens", cuentista: "cuentista",
 };
