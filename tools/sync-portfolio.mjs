@@ -15,6 +15,7 @@ const content = readFileSync(join(from, 'content.ts'), 'utf8')
 const list = between(content, 'export const projects: Project[] = [', '\n];')
   .replace(/\n {2}\{\n {4}id: "nodo",[\s\S]*?\n {2}\},/, '')
   .replace(/`\$\{GITHUB_PROFILE\}([^`]*)`/g, '"https://github.com/cxnieto$1"')
+  .replace(/demoUrl: "\//g, 'demoUrl: "https://christian-nieto.vercel.app/')
 const projects = readFileSync(join(to, 'projects.ts'), 'utf8')
 writeFileSync(join(to, 'projects.ts'), projects.replace(between(projects, 'export const projects: Project[] = [', '\n];'), () => list))
 

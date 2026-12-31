@@ -212,6 +212,49 @@ test('a damaged settings file does not stop the app', () => {
   expect(make().settings.lang).toBe('es')
 })
 
+test('a damaged library comes back from its copy', async () => {
+  const lib = make()
+  await lib.check()
+  await lib.install(id)
+  make()
+  fs.writeFileSync(path.join(dir, 'data', 'library.json'), 'null')
+  expect(make().snapshot().games[id].installed).toMatchObject({ version: '1.0', missing: false })
+})
+
+test('an update cut in the middle gives the old version back', async () => {
+  const lib = make()
+  await lib.check()
+  await lib.install(id)
+  const home = path.dirname(exe())
+  fs.renameSync(home, `${home}.old`)
+  expect(make().snapshot().games[id].installed?.missing).toBe(false)
+})
+
+test('a file that cannot be written does not close the app', async () => {
+  const lib = make()
+  fs.mkdirSync(path.join(dir, 'data', 'library.json'))
+  lib.set({ autoUpdate: true })
+  expect(lib.settings.autoUpdate).toBe(true)
+})
+
+test.runIf(linux)('the time is written while the game is open, and when Nodo closes first', async () => {
+  const lib = new Library({ data: path.join(dir, 'data'), folder: path.join(dir, 'games'), lang: 'es', version: '1', fetch: (u, i) => fetch(u, i), onChange: s => { last = s }, api, countMs: 40 })
+  await lib.check()
+  await lib.install(id)
+  fs.writeFileSync(exe(), '#!/bin/sh\nsleep 0.6\n')
+  fs.chmodSync(exe(), 0o755)
+  const written = () => JSON.parse(fs.readFileSync(path.join(dir, 'data', 'library.json'), 'utf8')).played[id]?.ms ?? 0
+  lib.play(id)
+  await until(() => written() >= 80)
+  const before = written()
+  await new Promise(r => setTimeout(r, 20))
+  lib.close()
+  expect(written()).toBeGreaterThan(before)
+  await until(() => !game().running)
+  // Counted by parts, it is still the time of one session.
+  expect(game().played).toBeLessThan(1200)
+})
+
 test.runIf(linux)('plays, counts the time and blocks an update meanwhile', async () => {
   const lib = make()
   await lib.check()

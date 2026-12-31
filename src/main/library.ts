@@ -29,6 +29,7 @@ interface Options {
   /** Tests bring their own. */
   uv?: string
   retryMs?: number
+  countMs?: number
 }
 
 const SLACK = 50 << 20
@@ -39,6 +40,7 @@ export class Library {
   private turns = new Map<string, Promise<void>>()
   private faults = new Map<string, GameState['fault']>()
   private running = new Map<string, () => void>()
+  private clocks = new Map<string, () => void>()
   private queue = Promise.resolve()
   private checking = false
   private online = true
@@ -48,12 +50,30 @@ export class Library {
   constructor(private o: Options) {
     fs.mkdirSync(o.data, { recursive: true })
     const fresh: Saved = { settings: { lang: o.lang, folder: o.folder, autoUpdate: false, minimize: true }, releases: {}, installed: {}, played: {} }
-    let old: Partial<Saved> = {}
-    try { old = JSON.parse(fs.readFileSync(this.file, 'utf8')) } catch { /* first run, or a damaged file: start again */ }
+    const old = this.read(this.file) ?? this.read(this.backup) ?? {}
     this.saved = { ...fresh, ...old, settings: { ...fresh.settings, ...old.settings } }
+    this.repair()
   }
 
   private get file() { return path.join(this.o.data, 'library.json') }
+  private get backup() { return `${this.file}.bak` }
+
+  /** Nothing on the first run, or when the file is damaged. A good one leaves a copy, for the day it is. */
+  private read(file: string): Partial<Saved> | undefined {
+    try {
+      const saved = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return
+      if (file === this.file) fs.copyFileSync(file, this.backup)
+      return saved
+    } catch { return undefined }
+  }
+
+  /** If the PC went off in the middle of an update, the old version is still there under another name. */
+  private repair() {
+    for (const { exe, home = path.dirname(exe) } of Object.values(this.saved.installed)) try {
+      if (!fs.existsSync(home) && fs.existsSync(`${home}.old`)) fs.renameSync(`${home}.old`, home)
+    } catch (e) { console.warn(home, e) }
+  }
   get settings() { return this.saved.settings }
   get busy() { return this.running.size > 0 }
   stateOf(id: string) { return this.snapshot().games[id] }
@@ -61,8 +81,11 @@ export class Library {
 
   private save() {
     const temp = `${this.file}.tmp`
-    fs.writeFileSync(temp, JSON.stringify(this.saved, null, 2))
-    fs.renameSync(temp, this.file)
+    // A full disk or an antivirus holding the file must not close the app. The next change writes everything again.
+    try {
+      fs.writeFileSync(temp, JSON.stringify(this.saved, null, 2))
+      fs.renameSync(temp, this.file)
+    } catch (e) { console.error(e) }
   }
 
   /** Progress arrives hundreds of times a second; the window needs about ten. */
@@ -282,15 +305,29 @@ export class Library {
     const g = this.find(id)
     if (this.running.has(id) || this.jobs.get(id)?.job.step === 'unpack') return
     const start = Date.now()
+    let counted = start
+    const count = () => {
+      const now = Date.now()
+      this.saved.played[id] = { ms: (this.saved.played[id]?.ms ?? 0) + now - counted, last: now }
+      counted = now
+    }
+    let minute: NodeJS.Timeout | undefined
+    const opened = () => {
+      this.clocks.set(id, count)
+      minute = setInterval(() => { count(); this.save(); this.changed() }, this.o.countMs ?? 60_000)
+    }
     const finish = (failed = false) => {
+      clearInterval(minute)
+      this.clocks.delete(id)
       if (!this.running.delete(id)) return
       if (failed) this.faults.set(id, 'launch')
-      else this.saved.played[id] = { ms: (this.saved.played[id]?.ms ?? 0) + Date.now() - start, last: Date.now() }
+      else count()
       this.save()
       this.changed()
       this.o.onExit?.()
     }
     if (g.how === 'web') {
+      opened()
       this.running.set(id, () => {})
       this.o.openWeb?.(g, finish)
       return this.changed()
@@ -302,6 +339,7 @@ export class Library {
     // A Python app is a small server that opens the browser, so it ends with Nodo. A game goes on by itself.
     const server = g.how === 'python'
     const child = spawn(has.exe, [], { cwd: path.dirname(has.exe), detached: !server, stdio: 'ignore', windowsHide: server })
+    opened()
     this.running.set(id, () => {
       if (process.platform === 'win32' && child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true })
       else child.kill()
@@ -311,6 +349,13 @@ export class Library {
     child.once('spawn', () => { if (!server) this.o.onStart?.() })
     if (!server) child.unref()
     this.changed()
+  }
+
+  /** Writes down the time of what is still open when Nodo closes. */
+  close() {
+    for (const count of this.clocks.values()) count()
+    if (this.clocks.size) this.save()
+    this.stopServers()
   }
 
   /** Only for the apps that Nodo keeps running. */

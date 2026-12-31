@@ -133,7 +133,7 @@ else {
     })
     createWindow()
     const stopServing = serve(library, app.getPath('userData'), process.execPath, bridge(), ask)
-    app.on('will-quit', () => { stopServing(); library.stopServers() })
+    app.on('will-quit', () => { stopServing(); library.close() })
     void library.check()
     const id = wanted(process.argv)
     if (id) win?.webContents.once('did-finish-load', () => open(id))
